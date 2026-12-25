@@ -1,45 +1,44 @@
-"""One Percent, One Last Line competition entry generator."""
+"""Entry emitter for the One Percent, One Last Line competition."""
 
 from pathlib import Path
+from typing import Final
 
-LAST_LINE = (
-    "My screen dims at 1% with 7 minutes left on your garlic bread. "
-    "Relax—your smoke alarm is at 100%."
+TARGET_PATH: Final[Path] = Path("/output/entry.txt")
+MIN_LENGTH: Final[int] = 1
+MAX_LENGTH: Final[int] = 159
+
+FINAL_LINE: Final[str] = (
+    "Wait—I'm blacking out at 1% with 6 minutes left on your garlic bread! "
+    "Tell the smoke alarm to take over; it's the one at 100%."
 )
 
-DEFAULT_OUTPUT_PATH = Path("/output/entry.txt")
-MAX_CHARS = 159
+
+def assert_gate(text: str) -> str:
+    """Confirm text is one non-blank UTF-8 line within 1-159 characters."""
+    if not text.strip():
+        raise ValueError("Entry cannot be empty or whitespace only.")
+    if any(ch in text for ch in ("\n", "\r")):
+        raise ValueError("Entry must stay on a single line.")
+    length = len(text)
+    if length < MIN_LENGTH or length > MAX_LENGTH:
+        raise ValueError(f"Entry length {length} outside {MIN_LENGTH}-{MAX_LENGTH}.")
+    text.encode("utf-8", errors="strict")
+    return text
 
 
-def validate_entry(line: str) -> str:
-    """Validate that the entry meets UTF-8 single-line competition rules."""
-    if not isinstance(line, str):
-        raise TypeError("Entry must be a string.")
-    if "\n" in line or "\r" in line:
-        raise ValueError("Entry must be a single line.")
-    stripped = line.strip()
-    if not stripped:
-        raise ValueError("Entry must not be empty or whitespace-only.")
-    if not (1 <= len(line) <= MAX_CHARS):
-        raise ValueError(
-            f"Entry length {len(line)} is outside allowed range 1-{MAX_CHARS}."
-        )
-    # Confirm valid UTF-8 encoding.
-    line.encode("utf-8")
-    return line
+def emit_entry(destination: Path = TARGET_PATH) -> int:
+    """Write the validated final line to destination and return its character count."""
+    line = assert_gate(FINAL_LINE)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with destination.open("w", encoding="utf-8", newline="\n") as handle:
+        handle.write(f"{line}\n")
+    return len(line)
 
 
-def write_entry(output_path: Path = DEFAULT_OUTPUT_PATH) -> Path:
-    """Write the validated single-line entry to output_path."""
-    entry = validate_entry(LAST_LINE)
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(entry + "\n", encoding="utf-8")
-    return output_path
-
-
-def main() -> None:
-    write_entry()
+def main() -> int:
+    emit_entry()
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
