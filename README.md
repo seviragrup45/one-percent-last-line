@@ -4,11 +4,11 @@
 
 # One Percent, One Last Line
 
-> My screen dims at 1% with 7 minutes left on your garlic bread. Relax—your smoke alarm is at 100%.
+> Wait—I'm blacking out at 1% with 6 minutes left on your garlic bread! Tell the smoke alarm to take over; it's the one at 100%.
 
 ## How `main.py` works
 
-`main.py` uses only the Python standard library (Python 3.13 compatible, no network access). It stores the single-line entry in `LAST_LINE`, checks that it is a valid UTF-8 single non-whitespace line between 1 and 159 characters via `validate_entry()`, creates `/output` if needed, and writes the entry to `/output/entry.txt` via `write_entry()`.
+`main.py` uses only the Python standard library (Python 3.13 compatible, no network access). It defines the final entry in `FINAL_LINE`, checks UTF-8 validity, single-line format, non-whitespace content, and the 1–159 character limit via `assert_gate()`, then writes the line to `/output/entry.txt` (creating `/output` if needed) via `emit_entry()`.
 
 ## How to run
 
